@@ -141,8 +141,9 @@ class Spider
                 _vy = 0;
                 return;
             }
-            if (cell == Cell.Window || cell == Cell.Empty)
-                break; // bad anchor = fall
+            // Window = skip (web passes by); Empty off the edge of the map = abort
+            if (col < 0 || col >= Building.Cols || row < 0)
+                break;
         }
     }
 
@@ -168,7 +169,8 @@ class Spider
         if (HasWeb)
         {
             float ay = _webAnchorY - cameraY;
-            Raylib.DrawLine((int)X, (int)sy, (int)_webAnchorX, (int)ay, Color.White);
+            Raylib.DrawLineEx(new System.Numerics.Vector2(X, sy),
+                              new System.Numerics.Vector2(_webAnchorX, ay), 1.5f, Color.White);
         }
 
         Color body = _state == SpiderState.Falling ? Color.Red : new Color(220, 20, 20, 255);
