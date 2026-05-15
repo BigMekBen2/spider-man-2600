@@ -52,7 +52,7 @@ class Game
         for (int r = 3; r < windowRows; r++)
         {
             if ((r - 2) % 3 == 0) continue; // skip ledge rows
-            for (int c = Building.BldLeft; c <= Building.BldRight; c += 3)
+            for (int c = Building.BldLeft + 1; c <= Building.BldRight; c += 3)
                 if (_building.GetCell(r, c) == Cell.Window && Rng.NextSingle() < 0.08f)
                     _criminals.Add(new Criminal(_building, r, c));
         }
