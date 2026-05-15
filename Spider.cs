@@ -17,6 +17,8 @@ class Spider
 
     const float Gravity = 200f;
     const float ClimbSpeed = 50f;
+    const float SwingSpeed = 40f;   // pixels/sec horizontal swing
+    const float MinWebLen = 12f;    // don't anchor too close
 
     SpiderState _state = SpiderState.Falling;
     float _vy;
@@ -72,16 +74,34 @@ class Spider
 
     void UpdateHanging(float dt, Action onLevelComplete)
     {
-        bool upHeld = Raylib.IsKeyDown(KeyboardKey.Up) || GetJoyY() < -0.3f;
+        float jx = GetAimX();
+        float jy = GetAimY();
+        bool upHeld   = Raylib.IsKeyDown(KeyboardKey.Up)   || jy < -0.3f;
+        bool leftHeld  = Raylib.IsKeyDown(KeyboardKey.Left)  || jx < -0.3f;
+        bool rightHeld = Raylib.IsKeyDown(KeyboardKey.Right) || jx >  0.3f;
+        bool fireDown  = Raylib.IsKeyDown(KeyboardKey.Space) || Raylib.IsGamepadButtonDown(0, GamepadButton.RightFaceDown);
         bool firePressed = Raylib.IsKeyPressed(KeyboardKey.Space) || Raylib.IsGamepadButtonPressed(0, GamepadButton.RightFaceDown);
 
+        // Tap fire while climbing = stop
         if (firePressed && _state == SpiderState.Climbing)
         {
             _state = SpiderState.Hanging;
             return;
         }
 
-        if (upHeld)
+        // Shoot new web from hanging position
+        if (fireDown && _state == SpiderState.Hanging)
+        {
+            float dx = GetAimX();
+            float dy = GetAimY();
+            if (dx == 0 && dy == 0) dy = -1;
+            _webDir = Vector2.Normalize(new Vector2(dx, dy));
+            TryShootWeb();
+            return;
+        }
+
+        // Climb toward anchor (up)
+        if (upHeld && !fireDown)
         {
             _state = SpiderState.Climbing;
             _climbT += ClimbSpeed * dt / (_webLength + 0.001f);
@@ -95,6 +115,26 @@ class Spider
                 Y = _webAnchorY;
                 _state = SpiderState.Idle;
             }
+            return;
+        }
+
+        // Pendulum swing left/right
+        if ((leftHeld || rightHeld) && _state == SpiderState.Hanging)
+        {
+            float dir = rightHeld ? 1f : -1f;
+            float newX = X + dir * SwingSpeed * dt;
+            // Keep at same radius from anchor
+            float dx2 = newX - _webAnchorX;
+            float dy2 = Y - _webAnchorY;
+            float dist = MathF.Sqrt(dx2 * dx2 + dy2 * dy2);
+            if (dist > 0.001f)
+            {
+                float scale = _webLength / dist;
+                X = _webAnchorX + dx2 * scale;
+                Y = _webAnchorY + dy2 * scale;
+            }
+            // Update web direction to match new position
+            _webDir = Vector2.Normalize(new Vector2(_webAnchorX - X, _webAnchorY - Y));
         }
 
         if (Y <= Building.CellH * 6)
@@ -124,7 +164,7 @@ class Spider
     {
         float maxLen = 90f;
         float step = 2f;
-        for (float t = step; t <= maxLen; t += step)
+        for (float t = MinWebLen; t <= maxLen; t += step)
         {
             float rx = X + _webDir.X * t;
             float ry = Y + _webDir.Y * t;
@@ -141,7 +181,6 @@ class Spider
                 _vy = 0;
                 return;
             }
-            // Window = skip (web passes by); Empty off the edge of the map = abort
             if (col < 0 || col >= Building.Cols || row < 0)
                 break;
         }
@@ -169,7 +208,8 @@ class Spider
         if (HasWeb)
         {
             float ay = _webAnchorY - cameraY;
-            DrawDashedLine(X, sy, _webAnchorX, ay, Color.White);
+            // Dark web like the original (visible against yellow building and blue sky)
+            DrawDashedLine(X, sy, _webAnchorX, ay, new Color(20, 20, 20, 255));
         }
 
         Color body = _state == SpiderState.Falling ? new Color(255, 100, 100, 255) : new Color(220, 20, 20, 255);
@@ -197,17 +237,17 @@ class Spider
     {
         float dx = x2 - x1, dy = y2 - y1;
         float len = MathF.Sqrt(dx * dx + dy * dy);
+        if (len < 1f) return;
         float nx = dx / len, ny = dy / len;
-        float dashLen = 3f, gapLen = 2f;
         float t = 0;
         bool drawing = true;
         while (t < len)
         {
-            float segLen = drawing ? dashLen : gapLen;
+            float segLen = drawing ? 3f : 2f;
             float t2 = Math.Min(t + segLen, len);
             if (drawing)
                 Raylib.DrawLine(
-                    (int)(x1 + nx * t), (int)(y1 + ny * t),
+                    (int)(x1 + nx * t),  (int)(y1 + ny * t),
                     (int)(x1 + nx * t2), (int)(y1 + ny * t2),
                     color);
             t = t2;
