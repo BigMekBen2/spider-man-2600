@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "VP8yBIXu8iM=",
+  "success": true,
+  "projectFilePath": "C:\\clau\\spider-man-2600\\.claude\\worktrees\\start\\SpiderMan2600.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\ryzba\\.nuget\\packages\\raylib-cs\\7.0.2\\raylib-cs.7.0.2.nupkg.sha512"
+  ],
+  "logs": []
+}
