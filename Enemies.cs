@@ -74,7 +74,7 @@ class Criminal
         if (Captured) return;
         float sy = Y - cameraY;
         if (sy < -8 || sy > Game.VH + 8) return;
-        Sprites.Draw(Sprites.Criminal, (int)X - 4, (int)sy - 4, new Color(220, 20, 20, 255));
+        Sprites.Draw(Sprites.Criminal, (int)X - 8, (int)sy - 4, new Color(220, 20, 20, 255));
     }
 
     static bool SegmentIntersectsRect(float x1, float y1, float x2, float y2,
@@ -234,6 +234,6 @@ class Goblin
         float sy = Y - cameraY;
         if (sy < -10 || sy > Game.VH + 10) return;
         // Green goblin - purple body, green face
-        Sprites.Draw(Sprites.Goblin, (int)X - 4, (int)sy - 5, new Color(0, 180, 0, 255));
+        Sprites.Draw(Sprites.Goblin, (int)X - 8, (int)sy - 5, new Color(0, 180, 0, 255));
     }
 }

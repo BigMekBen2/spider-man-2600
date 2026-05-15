@@ -48,7 +48,8 @@ static class Sprites
         0b_00100100,  // feet
     ];
 
-    // Draw sprite; ox/oy = top-left corner in virtual screen coords
+    // Draw sprite with 2x horizontal stretch to match Atari 2600 pixel aspect ratio
+    // ox/oy = top-left corner; sprite is 8 bits wide → 16px on screen
     public static void Draw(byte[] sprite, int ox, int oy, Color color)
     {
         for (int row = 0; row < sprite.Length; row++)
@@ -57,7 +58,7 @@ static class Sprites
             for (int col = 0; col < 8; col++)
             {
                 if ((b & (0x80 >> col)) != 0)
-                    Raylib.DrawRectangle(ox + col, oy + row, 1, 1, color);
+                    Raylib.DrawRectangle(ox + col * 2, oy + row, 2, 1, color);
             }
         }
     }

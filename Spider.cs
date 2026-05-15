@@ -17,8 +17,9 @@ class Spider
 
     const float Gravity = 200f;
     const float ClimbSpeed = 50f;
-    const float SwingSpeed = 40f;   // pixels/sec horizontal swing
-    const float MinWebLen = 12f;    // don't anchor too close
+    const float SwingSpeed = 50f;
+    const float MinWebLen = 12f;
+    const float MaxWebLen = 200f;
 
     SpiderState _state = SpiderState.Falling;
     float _vy;
@@ -26,7 +27,6 @@ class Spider
     float _webAnchorX, _webAnchorY;
     float _webLength;
     Vector2 _webDir;
-    float _climbT;   // 0=spider end, 1=anchor
 
     Building _building;
 
@@ -100,41 +100,32 @@ class Spider
             return;
         }
 
-        // Climb toward anchor (up)
+        // Climb toward anchor (up) — move along current direction to anchor
         if (upHeld && !fireDown)
         {
             _state = SpiderState.Climbing;
-            _climbT += ClimbSpeed * dt / (_webLength + 0.001f);
-            _climbT = Math.Min(_climbT, 1f);
-            X = _webAnchorX + _webDir.X * _webLength * (_climbT - 1);
-            Y = _webAnchorY + _webDir.Y * _webLength * (_climbT - 1);
-
-            if (_climbT >= 1f)
+            float dx = _webAnchorX - X;
+            float dy = _webAnchorY - Y;
+            float dist = MathF.Sqrt(dx * dx + dy * dy);
+            if (dist <= ClimbSpeed * dt)
             {
                 X = _webAnchorX;
                 Y = _webAnchorY;
                 _state = SpiderState.Idle;
             }
+            else
+            {
+                X += dx / dist * ClimbSpeed * dt;
+                Y += dy / dist * ClimbSpeed * dt;
+            }
             return;
         }
 
-        // Pendulum swing left/right
+        // Horizontal slide — X moves freely, Y stays, web line re-angles to anchor
         if ((leftHeld || rightHeld) && _state == SpiderState.Hanging)
         {
             float dir = rightHeld ? 1f : -1f;
-            float newX = X + dir * SwingSpeed * dt;
-            // Keep at same radius from anchor
-            float dx2 = newX - _webAnchorX;
-            float dy2 = Y - _webAnchorY;
-            float dist = MathF.Sqrt(dx2 * dx2 + dy2 * dy2);
-            if (dist > 0.001f)
-            {
-                float scale = _webLength / dist;
-                X = _webAnchorX + dx2 * scale;
-                Y = _webAnchorY + dy2 * scale;
-            }
-            // Update web direction to match new position
-            _webDir = Vector2.Normalize(new Vector2(_webAnchorX - X, _webAnchorY - Y));
+            X = Math.Clamp(X + dir * SwingSpeed * dt, 4, Game.VW - 4);
         }
 
         if (Y <= Building.CellH * 6)
@@ -162,7 +153,7 @@ class Spider
 
     void TryShootWeb()
     {
-        float maxLen = 90f;
+        float maxLen = MaxWebLen;
         float step = 2f;
         for (float t = MinWebLen; t <= maxLen; t += step)
         {
@@ -176,7 +167,7 @@ class Spider
                 _webAnchorX = rx;
                 _webAnchorY = ry;
                 _webLength = t;
-                _climbT = 0f;
+
                 _state = SpiderState.Hanging;
                 _vy = 0;
                 return;
@@ -213,7 +204,7 @@ class Spider
         }
 
         Color body = _state == SpiderState.Falling ? new Color(255, 100, 100, 255) : new Color(220, 20, 20, 255);
-        Sprites.Draw(Sprites.SpiderMan, (int)X - 4, (int)sy - 5, body);
+        Sprites.Draw(Sprites.SpiderMan, (int)X - 8, (int)sy - 5, body);
     }
 
     float GetAimX()
