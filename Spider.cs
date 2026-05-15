@@ -169,14 +169,11 @@ class Spider
         if (HasWeb)
         {
             float ay = _webAnchorY - cameraY;
-            Raylib.DrawLineEx(new System.Numerics.Vector2(X, sy),
-                              new System.Numerics.Vector2(_webAnchorX, ay), 1.5f, Color.White);
+            DrawDashedLine(X, sy, _webAnchorX, ay, Color.White);
         }
 
-        Color body = _state == SpiderState.Falling ? Color.Red : new Color(220, 20, 20, 255);
-        Raylib.DrawRectangle((int)X - 2, (int)sy - 4, 4, 8, body);
-        Raylib.DrawRectangle((int)X - 2, (int)sy - 3, 1, 1, Color.White);
-        Raylib.DrawRectangle((int)X + 1, (int)sy - 3, 1, 1, Color.White);
+        Color body = _state == SpiderState.Falling ? new Color(255, 100, 100, 255) : new Color(220, 20, 20, 255);
+        Sprites.Draw(Sprites.SpiderMan, (int)X - 4, (int)sy - 5, body);
     }
 
     float GetAimX()
@@ -195,4 +192,26 @@ class Spider
 
     float GetJoyX() => Raylib.IsGamepadAvailable(0) ? Raylib.GetGamepadAxisMovement(0, GamepadAxis.LeftX) : 0f;
     float GetJoyY() => Raylib.IsGamepadAvailable(0) ? Raylib.GetGamepadAxisMovement(0, GamepadAxis.LeftY) : 0f;
+
+    static void DrawDashedLine(float x1, float y1, float x2, float y2, Color color)
+    {
+        float dx = x2 - x1, dy = y2 - y1;
+        float len = MathF.Sqrt(dx * dx + dy * dy);
+        float nx = dx / len, ny = dy / len;
+        float dashLen = 3f, gapLen = 2f;
+        float t = 0;
+        bool drawing = true;
+        while (t < len)
+        {
+            float segLen = drawing ? dashLen : gapLen;
+            float t2 = Math.Min(t + segLen, len);
+            if (drawing)
+                Raylib.DrawLine(
+                    (int)(x1 + nx * t), (int)(y1 + ny * t),
+                    (int)(x1 + nx * t2), (int)(y1 + ny * t2),
+                    color);
+            t = t2;
+            drawing = !drawing;
+        }
+    }
 }

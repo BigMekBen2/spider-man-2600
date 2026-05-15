@@ -51,6 +51,8 @@ class Building
 
     public void Update(float dt) { }
 
+    public int TowerRows => 8;
+
     public void Draw(float cameraY)
     {
         int startRow = (int)(cameraY / CellH);
@@ -63,6 +65,36 @@ class Building
                 int px = c * CellW;
                 int py = (int)(r * CellH - cameraY);
                 DrawCell(Grid[r, c], px, py);
+            }
+        }
+
+        // Draw tower X-lattice overlay for rows 0..TowerRows-1
+        DrawTowerLattice(cameraY);
+    }
+
+    void DrawTowerLattice(float cameraY)
+    {
+        // Horizontal bars every 2 rows in tower section
+        Color girder = WallColor;
+        for (int r = 0; r < TowerRows; r += 2)
+        {
+            int py = (int)(r * CellH - cameraY);
+            Raylib.DrawRectangle(0, py, Game.VW, 2, girder);
+        }
+        // Diagonal X-braces spanning pairs of rows
+        for (int r = 0; r < TowerRows - 1; r += 2)
+        {
+            int y0 = (int)(r * CellH - cameraY);
+            int y1 = (int)((r + 2) * CellH - cameraY);
+            // Draw X across full width in sections
+            int sections = 4;
+            int secW = Game.VW / sections;
+            for (int s = 0; s < sections; s++)
+            {
+                int x0 = s * secW;
+                int x1 = x0 + secW;
+                Raylib.DrawLine(x0, y0, x1, y1, girder);
+                Raylib.DrawLine(x0, y1, x1, y0, girder);
             }
         }
     }
@@ -82,11 +114,8 @@ class Building
                 Raylib.DrawRectangle(x, y, CellW, 2, WallColor);
                 break;
             case Cell.Tower:
-                Raylib.DrawRectangle(x, y, CellW, CellH, new Color(80, 80, 80, 255));
-                break;
-            case Cell.TowerWindow:
-                Raylib.DrawRectangle(x, y, CellW, CellH, new Color(80, 80, 80, 255));
-                Raylib.DrawRectangle(x + 1, y + 1, CellW - 2, CellH - 2, new Color(20, 20, 20, 255));
+                // Vertical girder column (solid, drawn on top of lattice)
+                Raylib.DrawRectangle(x, y, 2, CellH, WallColor);
                 break;
         }
     }
