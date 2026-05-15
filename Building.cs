@@ -127,12 +127,12 @@ class Building
 
     static Cell[,] MakeLayout(int variant)
     {
-        // 22 rows: 2 tower + 20 main (6 floor sections × 3 rows + 2 extra)
+        // 50 rows: 2 tower + 48 main (16 floor sections × 3 rows)
         // Each floor: 1 ledge row + 2 open rows
         // Building cols: BldLeft..BldRight (16 cells wide)
         // Post cols (relative to BldLeft): 0, 3, 6, 9, 12, 15  → absolute: 2,5,8,11,14,17
         // Window cols: 1-2, 4-5, 7-8, 10-11, 13-14 → absolute: 3-4, 6-7, 9-10, 12-13, 15-16
-        const int rows = 22;
+        const int rows = 50;
         var g = new Cell[rows, Cols];
 
         // Default to Empty (sky)

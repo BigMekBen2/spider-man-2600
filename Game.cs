@@ -46,13 +46,16 @@ class Game
         _bombs.Clear();
         _goblins.Clear();
 
-        // Spawn criminals in window cells, lower half of building
+        // Spawn criminals in window cells (non-ledge rows)
         int buildingRows = _building.Rows;
-        int windowRows = buildingRows - 10; // exclude tower
-        for (int r = 8; r < windowRows; r += 3)
-            for (int c = 1; c < Building.Cols - 1; c += 6)
-                if (_building.GetCell(r, c) == Cell.Window && Rng.NextSingle() < 0.4f)
+        int windowRows = buildingRows - 8;
+        for (int r = 3; r < windowRows; r++)
+        {
+            if ((r - 2) % 3 == 0) continue; // skip ledge rows
+            for (int c = Building.BldLeft; c <= Building.BldRight; c += 3)
+                if (_building.GetCell(r, c) == Cell.Window && Rng.NextSingle() < 0.08f)
                     _criminals.Add(new Criminal(_building, r, c));
+        }
 
         // Spawn bombs on ledge cells in upper-middle of building
         for (int r = 6; r < 20; r += 4)

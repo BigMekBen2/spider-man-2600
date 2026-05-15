@@ -17,7 +17,7 @@ class Spider
 
     const float Gravity = 200f;
     const float ClimbSpeed = 50f;
-    const float SwingSpeed = 50f;
+    const float SwingSpeed = 80f;
     const float MinWebLen = 12f;
     const float MaxWebLen = 200f;
 
@@ -125,11 +125,20 @@ class Spider
             return;
         }
 
-        // Horizontal slide — X moves freely, Y stays, web line re-angles to anchor
+        // Pendulum swing: X slides, Y adjusts to maintain web length arc
         if ((leftHeld || rightHeld) && _state == SpiderState.Hanging)
         {
             float dir = rightHeld ? 1f : -1f;
-            X = Math.Clamp(X + dir * SwingSpeed * dt, 4, Game.VW - 4);
+            X += dir * SwingSpeed * dt;
+            // Clamp so spider can't exceed web length horizontally
+            float maxSwingX = MathF.Sqrt(Math.Max(0, _webLength * _webLength - 4));
+            X = Math.Clamp(X, _webAnchorX - maxSwingX, _webAnchorX + maxSwingX);
+            X = Math.Clamp(X, 4, Game.VW - 4);
+            // Arc: Y drops as X moves away from directly below anchor
+            float dx = X - _webAnchorX;
+            float sinA = dx / _webLength;
+            float cosA = MathF.Sqrt(Math.Max(0, 1 - sinA * sinA));
+            Y = _webAnchorY + cosA * _webLength;
         }
 
         if (Y <= Building.CellH * 6)

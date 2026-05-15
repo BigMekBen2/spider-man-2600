@@ -40,7 +40,7 @@ class Criminal
     void TryMove()
     {
         // Move to an adjacent window cell
-        int[] dcs = [-3, -6, 3, 6];
+        int[] dcs = [-1, 1, -3, 3, -4, 4];
         Rng.Shuffle(dcs);
         foreach (int dc in dcs)
         {
