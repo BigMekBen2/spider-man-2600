@@ -107,8 +107,8 @@ class Building
                 Raylib.DrawRectangle(x, y, CellW, CellH, WallColor);
                 break;
             case Cell.Window:
-                Raylib.DrawRectangle(x, y, CellW, CellH, WallColor);
-                Raylib.DrawRectangle(x + 1, y + 1, CellW - 2, CellH - 2, WindowColor);
+                // Open space — draw sky/window color
+                Raylib.DrawRectangle(x, y, CellW, CellH, WindowColor);
                 break;
             case Cell.Ledge:
                 Raylib.DrawRectangle(x, y, CellW, 2, WallColor);
@@ -127,6 +127,9 @@ class Building
         return c == Cell.Wall || c == Cell.Tower || c == Cell.Ledge;
     }
 
+    // Row of the bottom ground ledge (safe starting zone)
+    public int GroundRow => Rows - 1;
+
     public Cell GetCell(int row, int col)
     {
         if (row < 0 || row >= Rows || col < 0 || col >= Cols) return Cell.Empty;
@@ -143,30 +146,51 @@ class Building
 
     static Cell[,] MakeLayout(int variant)
     {
-        // Building: 48 rows tall (384px), top 8 rows = tower, rest = main building
-        const int rows = 48;
+        // Building is an open grid: empty space (sky) + thin ledge bars + column posts
+        // 56 rows tall (448px virtual); top 8 = tower, rest = main building
+        const int rows = 56;
         var g = new Cell[rows, Cols];
 
-        // Fill wall
+        // Default everything to Empty (open air / window)
         for (int r = 0; r < rows; r++)
             for (int c = 0; c < Cols; c++)
-                g[r, c] = Cell.Wall;
+                g[r, c] = Cell.Empty;
 
-        // Windows: every 3 rows, alternating columns based on variant
-        int winOffset = variant % 3;
-        for (int r = 2; r < rows - 10; r += 3)
-            for (int c = 1 + winOffset; c < Cols - 1; c += 3)
-                g[r, c] = Cell.Window;
+        // --- Main building (rows 8..rows-1) ---
+        // Horizontal ledge bars every 5 rows; 1 row thick
+        int ledgeSpacing = 5;
+        for (int r = 8; r < rows; r++)
+        {
+            if ((r - 8) % ledgeSpacing == 0)
+                for (int c = 0; c < Cols; c++)
+                    g[r, c] = Cell.Ledge;
+        }
 
-        // Ledges between window rows
-        for (int r = 1; r < rows - 10; r += 3)
+        // Vertical column posts: 2 cols wide, every 5 cols; span all rows between ledges
+        int[] postCols = variant switch
+        {
+            0 => [0, 1, 5, 6, 10, 11, 15, 16, 19],
+            1 => [0, 1, 4, 5, 9, 10, 14, 15, 18, 19],
+            2 => [0, 1, 6, 7, 12, 13, 18, 19],
+            3 => [0, 1, 5, 6, 11, 12, 17, 18, 19],
+            _ => [0, 1, 4, 5, 8, 9, 14, 15, 19],
+        };
+        for (int r = 8; r < rows; r++)
+            foreach (int c in postCols)
+                if (c < Cols) g[r, c] = Cell.Wall;
+
+        // Mark window cells (empty cells between posts — for criminal spawning)
+        for (int r = 9; r < rows; r++)
+        {
+            if (g[r, 0] == Cell.Ledge) continue;
             for (int c = 0; c < Cols; c++)
-                g[r, c] = Cell.Ledge;
+                if (g[r, c] == Cell.Empty) g[r, c] = Cell.Window;
+        }
 
-        // Tower section (top 8 rows): girders
+        // --- Tower (rows 0..7): sparse vertical girders + empty ---
         for (int r = 0; r < 8; r++)
             for (int c = 0; c < Cols; c++)
-                g[r, c] = (c % 4 == 0) ? Cell.Tower : Cell.Empty;
+                g[r, c] = (c % 5 == 0 || c % 5 == 1) ? Cell.Tower : Cell.Empty;
 
         return g;
     }

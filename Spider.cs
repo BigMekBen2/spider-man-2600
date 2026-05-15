@@ -34,9 +34,13 @@ class Spider
     {
         _building = building;
         X = Game.VW / 2f;
-        Y = building.Rows * Building.CellH - 16f;
+        // Start standing on the bottom ledge
+        Y = building.Rows * Building.CellH - Building.CellH;
         CameraY = Math.Max(0, Y - Game.VH + 40);
+        _state = SpiderState.Idle;  // safe on ground, not falling
     }
+
+    public float GroundY => _building.Rows * Building.CellH - Building.CellH;
 
     public void Update(float dt, Building building, ref int score, Action onDie, Action onLevelComplete)
     {
@@ -147,6 +151,16 @@ class Spider
             TryShootWeb();
         }
 
+        // Safe on ground ledge — stop falling and stand
+        if (Y >= GroundY)
+        {
+            Y = GroundY;
+            _state = SpiderState.Idle;
+            _vy = 0;
+            return;
+        }
+
+        // Fell below world = die
         if (Y >= _building.Rows * Building.CellH)
             onDie();
     }
