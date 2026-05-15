@@ -217,8 +217,7 @@ class Spider
             DrawDashedLine(X, sy, _webAnchorX, ay, new Color(20, 20, 20, 255));
         }
 
-        Color body = _state == SpiderState.Falling ? new Color(255, 100, 100, 255) : new Color(220, 20, 20, 255);
-        Sprites.Draw(Sprites.SpiderMan, (int)X - 8, (int)sy - 5, body);
+        Sprites.DrawSpiderMan((int)X - 8, (int)sy - 5);
     }
 
     float GetAimX()

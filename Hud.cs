@@ -4,18 +4,31 @@ namespace SpiderMan2600;
 
 class Hud
 {
+    public const int BarH = 16;
+    static readonly Color BarColor = new(60, 168, 0, 255);   // Atari green
+    static readonly Color TextColor = new(0, 0, 0, 255);
+
     public void Draw(int score, int lives, float webFluid)
     {
-        // Score top-left
-        Raylib.DrawText(score.ToString("D6"), 2, 2, 8, Color.White);
+        // Top green bar — score centered
+        Raylib.DrawRectangle(0, 0, Game.VW, BarH, BarColor);
+        string s = score.ToString();
+        int tw = s.Length * 6;
+        Raylib.DrawText(s, Game.VW / 2 - tw / 2, 4, 8, TextColor);
 
-        // Lives top-right (spider icons)
+        // Bottom green bar — spider icons + fluid bar
+        Raylib.DrawRectangle(0, Game.VH - BarH, Game.VW, BarH, BarColor);
+
+        // Spider life icons (black) — small 8×8 spider bitmask
         for (int i = 0; i < lives; i++)
-            Raylib.DrawRectangle(Game.VW - 6 - i * 7, 2, 4, 6, new Color(220, 20, 20, 255));
+            Sprites.DrawRaw(Sprites.SpiderIcon, 4 + i * 10, Game.VH - BarH + 5, new Color(0, 0, 0, 255));
 
-        // Web fluid bar bottom-right (48px wide max)
-        int barW = (int)(webFluid * 48);
-        Raylib.DrawRectangle(Game.VW - 50, Game.VH - 5, 48, 3, new Color(60, 20, 20, 255));
-        Raylib.DrawRectangle(Game.VW - 50, Game.VH - 5, barW, 3, Color.Red);
+        // Web fluid bar (right side)
+        int barMaxW = 40;
+        int barW = (int)(webFluid * barMaxW);
+        int bx = Game.VW - barMaxW - 4;
+        int by = Game.VH - BarH + 6;
+        Raylib.DrawRectangle(bx, by, barMaxW, 4, new Color(40, 100, 0, 255));
+        Raylib.DrawRectangle(bx, by, barW, 4, Color.Red);
     }
 }

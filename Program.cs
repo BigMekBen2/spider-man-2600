@@ -15,7 +15,7 @@ while (!Raylib.WindowShouldClose())
     game.Update();
 
     Raylib.BeginTextureMode(rt);
-    Raylib.ClearBackground(Color.Black);
+    Raylib.ClearBackground(Building.SkyColor);
     game.Draw();
     Raylib.EndTextureMode();
 
